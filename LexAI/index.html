@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LexAI — Legal & Business Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#1a1a1a;
+  --bg4:#222222;
+  --border:#2a2a2a;
+  --border2:#333333;
+  --text:#ececec;
+  --text2:#a0a0a0;
+  --text3:#6a6a6a;
+  --white:#ffffff;
+  --gold:#c9a84c;
+  --gold2:#a07c30;
+  --gold-glow:rgba(201,168,76,0.1);
+  --plus:#7c6af7;
+  --plus-glow:rgba(124,106,247,0.1);
+  --adv:#d4a843;
+  --adv-glow:rgba(212,168,67,0.1);
+  --success:#22c55e;
+  --danger:#ef4444;
+  --radius:10px;
+}
+html,body{height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+.screen{display:none;width:100%;height:100%;}
+.screen.active{display:flex;}
+button{font-family:'Inter',sans-serif;}
+
+/* ═══════════════════════════
+   AUTH SCREEN
+═══════════════════════════ */
+#auth-screen{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+}
+.auth-glow{
+  position:absolute;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(201,168,76,0.06) 0%,transparent 70%);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.auth-box{
+  position:relative;z-index:2;
+  width:100%;max-width:380px;
+  padding:0 24px;
+}
+.auth-logo-wrap{
+  text-align:center;
+  margin-bottom:36px;
+}
+.auth-logo-icon{
+  width:52px;height:52px;
+  background:linear-gradient(135deg,var(--gold),#7a5010);
+  border-radius:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:14px;
+  box-shadow:0 0 40px rgba(201,168,76,0.2);
+}
+.auth-logo-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:34px;font-weight:700;
+  color:var(--white);
+  display:block;letter-spacing:-0.5px;
+}
+.auth-logo-tag{
+  font-size:12px;color:var(--text3);
+  letter-spacing:2px;text-transform:uppercase;
+  display:block;margin-top:4px;
+}
+.auth-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px 24px;
+}
+.auth-tabs{
+  display:flex;gap:0;
+  background:var(--bg3);
+  border-radius:8px;padding:3px;
+  margin-bottom:22px;
+}
+.auth-tab{
+  flex:1;padding:8px;border-radius:6px;
+  font-size:13px;font-weight:500;
+  cursor:pointer;text-align:center;
+  color:var(--text3);transition:all 0.2s;
+}
+.auth-tab.active{background:var(--bg4);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,0.4);}
+.auth-field{
+  display:flex;flex-direction:column;gap:10px;
+  margin-bottom:16px;
+}
+.auth-input{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:11px 14px;
+  font-size:14px;color:var(--text);
+  outline:none;
+  transition:border-color 0.2s;
+  width:100%;
+}
+.auth-input:focus{border-color:var(--gold2);}
+.auth-input::placeholder{color:var(--text3);}
+.auth-submit{
+  width:100%;padding:12px;
+  background:var(--white);
+  border:none;border-radius:8px;
+  font-size:14px;font-weight:600;
+  color:var(--bg);cursor:pointer;
+  transition:all 0.2s;
+}
+.auth-submit:hover{background:#e8e8e8;}
+.auth-err{
+  font-size:12px;color:#f87171;
+  text-align:center;display:none;
+  padding:8px 12px;
+  background:rgba(239,68,68,0.07);
+  border-radius:7px;margin-top:4px;
+}
+.auth-note{font-size:11px;color:var(--text3);text-align:center;margin-top:14px;}
+
+/* ═══════════════════════════
+   SPLASH
+═══════════════════════════ */
+#splash-screen{
+  flex-direction:column;
+  align-items:center;justify-content:center;
+  background:var(--bg);
+  position:relative;overflow:hidden;
+}
+.splash-glow{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 50%,rgba(201,168,76,0.08) 0%,transparent 60%);
+}
+.splash-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.splash-icon{
+  width:80px;height:80px;
+  background:linear-gradient(135deg,var(--gold),#7a5010);
+  border-radius:22px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:40px;
+  animation:splashPop 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  box-shadow:0 0 80px rgba(201,168,76,0.25);
+}
+@keyframes splashPop{
+  0%{opacity:0;transform:scale(0.4) rotate(-15deg);}
+  70%{transform:scale(1.08) rotate(2deg);}
+  100%{opacity:1;transform:scale(1) rotate(0);}
+}
+.splash-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:48px;font-weight:700;
+  color:var(--white);
+  margin-top:20px;
+  animation:splashUp 0.6s ease 0.2s both;
+}
+.splash-tag{
+  font-size:11px;color:var(--text3);
+  letter-spacing:3px;text-transform:uppercase;
+  margin-top:6px;
+  animation:splashUp 0.6s ease 0.35s both;
+}
+@keyframes splashUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.splash-bar{
+  width:140px;height:1.5px;
+  background:var(--bg3);
+  border-radius:2px;
+  margin-top:28px;overflow:hidden;
+  animation:splashUp 0.5s ease 0.5s both;
+}
+.splash-fill{
+  height:100%;width:0;
+  background:linear-gradient(90deg,var(--gold2),var(--gold));
+  animation:barFill 1.5s ease 0.7s forwards;
+}
+@keyframes barFill{to{width:100%;}}
+.splash-particles{position:absolute;inset:0;pointer-events:none;}
+.spart{position:absolute;border-radius:50%;opacity:0;animation:partFloat linear infinite;}
+@keyframes partFloat{0%{opacity:0;transform:translateY(0);}15%{opacity:0.5;}100%{opacity:0;transform:translateY(-100px);}}
+
+/* ═══════════════════════════
+   APP LAYOUT
+═══════════════════════════ */
+#app-screen{flex-direction:row;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;backdrop-filter:blur(2px);}
+.sb-overlay.show{display:block;}
+.sidebar{
+  width:256px;min-width:256px;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  z-index:50;
+  transition:transform 0.28s cubic-bezier(0.16,1,0.3,1);
+}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+}
+.sb-top{
+  padding:14px 12px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:700;
+  color:var(--white);
+  display:flex;align-items:center;gap:8px;
+  flex:1;
+}
+.sb-logo-icon{
+  width:28px;height:28px;
+  background:linear-gradient(135deg,var(--gold),#7a5010);
+  border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+.sb-new{
+  width:30px;height:30px;
+  background:transparent;border:1px solid var(--border);
+  border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text3);
+  transition:all 0.18s;flex-shrink:0;
+}
+.sb-new:hover{background:var(--bg3);color:var(--text);border-color:var(--border2);}
+.sb-nav{flex:1;overflow-y:auto;padding:10px 8px;scrollbar-width:none;}
+.sb-nav::-webkit-scrollbar{display:none;}
+.sb-section{font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:0 8px;margin:12px 0 4px;}
+.sb-section:first-child{margin-top:0;}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 8px;border-radius:7px;
+  cursor:pointer;font-size:13px;
+  color:var(--text2);transition:all 0.15s;
+  position:relative;margin-bottom:1px;
+}
+.sb-item:hover{background:var(--bg3);color:var(--text);}
+.sb-item.active{background:var(--bg4);color:var(--white);}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2.5px;height:55%;background:var(--gold);border-radius:0 2px 2px 0;}
+.sb-ic{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.sb-chip{margin-left:auto;font-size:8px;font-weight:600;letter-spacing:0.5px;padding:2px 6px;border-radius:4px;flex-shrink:0;}
+.chip-plus{color:var(--plus);background:var(--plus-glow);border:1px solid rgba(124,106,247,0.2);}
+.chip-adv{color:var(--gold);background:var(--gold-glow);border:1px solid rgba(201,168,76,0.2);}
+.sb-bottom{
+  padding:10px 8px;
+  border-top:1px solid var(--border);
+}
+.sb-user{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 8px;border-radius:8px;
+  cursor:pointer;transition:background 0.15s;
+}
+.sb-user:hover{background:var(--bg3);}
+.sb-avatar{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,#444,#222);
+  border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--text);
+  flex-shrink:0;
+}
+.sb-uname{font-size:12.5px;font-weight:500;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sb-signout{
+  padding:4px 7px;
+  background:transparent;border:1px solid var(--border);
+  border-radius:6px;color:var(--text3);
+  font-size:10px;cursor:pointer;
+  transition:all 0.18s;flex-shrink:0;
+}
+.sb-signout:hover{border-color:var(--danger);color:var(--danger);}
+.sb-plan-badge{
+  margin:0 8px 10px;
+  padding:7px 10px;
+  background:var(--gold-glow);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;font-size:11px;color:var(--gold);
+  transition:background 0.2s;
+}
+.sb-plan-badge:hover{background:rgba(201,168,76,0.12);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;background:var(--bg);}
+
+/* TOPBAR */
+.topbar{
+  padding:10px 16px;
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.tb-toggle{
+  width:32px;height:32px;
+  background:transparent;border:none;
+  border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text3);
+  transition:all 0.18s;flex-shrink:0;
+}
+.tb-toggle:hover{background:var(--bg3);color:var(--text);}
+.tb-model{
+  display:flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:500;color:var(--text);
+  cursor:pointer;padding:5px 10px;
+  border-radius:7px;transition:background 0.18s;
+  position:relative;
+}
+.tb-model:hover{background:var(--bg3);}
+.tb-model-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot-free{background:var(--text3);}
+.dot-plus{background:var(--plus);}
+.dot-adv{background:var(--gold);}
+.tb-chevron{font-size:10px;color:var(--text3);margin-left:2px;}
+.tb-right{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.tb-btn{
+  padding:6px 12px;border-radius:7px;
+  font-size:12.5px;font-weight:500;
+  cursor:pointer;border:none;transition:all 0.18s;
+}
+.tb-btn-upgrade{
+  background:var(--white);color:var(--bg);font-weight:600;
+  padding:6px 14px;
+}
+.tb-btn-upgrade:hover{background:#e8e8e8;}
+
+/* MODEL DROPDOWN */
+.model-dropdown{
+  position:absolute;top:calc(100% + 6px);left:0;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:6px;min-width:220px;
+  z-index:100;box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  animation:dropIn 0.15s ease;
+}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+.model-option{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;border-radius:7px;
+  cursor:pointer;transition:background 0.15s;
+}
+.model-option:hover{background:var(--bg3);}
+.model-option.selected{background:var(--bg4);}
+.mo-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.mo-info{flex:1;}
+.mo-name{font-size:13px;font-weight:500;color:var(--text);}
+.mo-desc{font-size:11px;color:var(--text3);margin-top:1px;}
+.mo-price{font-size:11px;font-weight:600;}
+.mo-price.free{color:var(--text3);}
+.mo-price.plus{color:var(--plus);}
+.mo-price.adv{color:var(--gold);}
+
+/* VIEW TABS */
+.view-tabs{
+  display:flex;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:0 16px;flex-shrink:0;
+}
+.vt{
+  padding:9px 14px;font-size:12.5px;font-weight:500;
+  cursor:pointer;color:var(--text3);
+  border-bottom:2px solid transparent;
+  transition:all 0.18s;
+}
+.vt.active{color:var(--text);border-color:var(--text);}
+.vt:hover:not(.active){color:var(--text2);}
+
+/* VIEWS */
+.view{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.view.active{display:flex;}
+
+/* CHAT */
+.chat-area{
+  flex:1;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.chat-area::-webkit-scrollbar{width:4px;}
+.chat-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.chat-inner{max-width:720px;margin:0 auto;padding:28px 20px 20px;}
+
+/* WELCOME */
+.welcome{
+  display:flex;flex-direction:column;
+  align-items:center;text-align:center;
+  padding:60px 20px 32px;
+  animation:fadeUp 0.4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.wc-icon{
+  width:60px;height:60px;
+  background:linear-gradient(135deg,var(--gold),#7a5010);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin-bottom:18px;
+  box-shadow:0 0 40px rgba(201,168,76,0.15);
+}
+.wc-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px;font-weight:700;
+  color:var(--white);margin-bottom:8px;
+}
+.wc-sub{font-size:13.5px;color:var(--text3);max-width:380px;line-height:1.7;margin-bottom:36px;}
+.wc-chips{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;width:100%;max-width:520px;
+}
+.wc-chip{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;
+  cursor:pointer;text-align:left;
+  transition:all 0.18s;
+}
+.wc-chip:hover{background:var(--bg3);border-color:var(--border2);}
+.wc-chip-icon{font-size:16px;margin-bottom:5px;}
+.wc-chip-text{font-size:12.5px;color:var(--text2);line-height:1.4;}
+
+/* MESSAGES */
+.msg-wrap{padding:18px 0;}
+.msg{display:flex;gap:14px;margin-bottom:24px;}
+.msg-av{
+  width:30px;min-width:30px;height:30px;
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;flex-shrink:0;margin-top:2px;
+}
+.msg-av.user{background:var(--bg4);border:1px solid var(--border2);color:var(--text);font-weight:600;font-size:11px;}
+.msg-av.ai{background:linear-gradient(135deg,var(--gold),#7a5010);font-size:14px;}
+.msg-body{flex:1;min-width:0;}
+.msg-name{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+.msg-content{font-size:14px;line-height:1.75;color:var(--text);}
+.msg-content strong{color:var(--white);font-weight:600;}
+.msg-content h3{color:var(--white);font-size:14px;font-weight:600;margin:14px 0 6px;padding-left:12px;border-left:2px solid var(--gold2);}
+.msg-content h3:first-child{margin-top:0;}
+.msg-content ul{list-style:none;padding:0;margin:6px 0;}
+.msg-content ul li{padding:3px 0 3px 16px;position:relative;font-size:14px;}
+.msg-content ul li::before{content:'·';position:absolute;left:4px;color:var(--text3);font-size:18px;line-height:1.2;}
+.msg-content p{margin:5px 0;}
+.msg-content .disc{font-size:11.5px;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-style:italic;}
+.msg.user .msg-content{color:var(--text);}
+.pdf-tag{display:inline-flex;align-items:center;gap:5px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--text3);margin-bottom:6px;}
+
+/* TYPING CURSOR */
+.cursor{display:inline-block;width:2px;height:14px;background:var(--text);border-radius:1px;margin-left:2px;vertical-align:middle;animation:blink 0.8s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* THINKING */
+.thinking{display:flex;gap:5px;align-items:center;padding:2px 0;}
+.t-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:tdot 1.4s ease infinite;}
+.t-dot:nth-child(2){animation-delay:0.2s;}
+.t-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:0.4;}30%{transform:translateY(-5px);opacity:1;}}
+
+/* UPGRADE GATE */
+.upgate{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:12px;padding:20px;max-width:360px;
+}
+.upgate h3{font-size:15px;font-weight:600;color:var(--white);margin-bottom:6px;}
+.upgate p{font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.6;}
+.upgate-btn{padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:var(--white);color:var(--bg);transition:all 0.18s;}
+.upgate-btn:hover{background:#e8e8e8;}
+
+/* INPUT AREA */
+.input-area{
+  padding:12px 20px 16px;
+  background:var(--bg);
+  flex-shrink:0;
+}
+.input-inner{max-width:720px;margin:0 auto;}
+.input-box{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 12px;
+  display:flex;align-items:flex-end;gap:8px;
+  transition:border-color 0.2s;
+}
+.input-box:focus-within{border-color:var(--border2);}
+.input-pdf-btn{
+  width:32px;height:32px;min-width:32px;
+  background:transparent;border:none;
+  cursor:pointer;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--text3);
+  transition:all 0.18s;
+}
+.input-pdf-btn:hover{background:var(--bg3);color:var(--text);}
+.input-ta{
+  flex:1;background:transparent;border:none;outline:none;
+  resize:none;font-family:'Inter',sans-serif;
+  font-size:14px;color:var(--text);
+  line-height:1.6;max-height:160px;min-height:22px;
+  overflow-y:auto;
+}
+.input-ta::placeholder{color:var(--text3);}
+.input-send{
+  width:32px;height:32px;min-width:32px;
+  background:var(--white);border:none;
+  border-radius:7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;transition:all 0.18s;
+  flex-shrink:0;
+}
+.input-send:hover:not(:disabled){background:#e8e8e8;}
+.input-send:disabled{opacity:0.3;cursor:not-allowed;}
+.input-hint{
+  font-size:10.5px;color:var(--text3);
+  text-align:center;margin-top:8px;
+}
+.pdf-tag-row{
+  display:flex;align-items:center;gap:6px;
+  margin-bottom:8px;
+  font-size:11.5px;color:var(--text3);
+}
+.pdf-tag-row .pdf-rm{cursor:pointer;color:var(--danger);font-size:12px;}
+
+/* DASHBOARD */
+.dashboard{overflow-y:auto;flex:1;}
+.dash-inner{max-width:720px;margin:0 auto;padding:28px 20px;}
+.dash-h{font-size:22px;font-weight:600;color:var(--white);margin-bottom:20px;}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:24px;}
+.dash-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.dc-num{font-size:28px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums;}
+.dc-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:3px;}
+.dc-sub{font-size:11px;color:var(--text3);margin-top:2px;}
+.dash-section-h{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.dash-plan-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:20px;}
+.dpc-name{font-size:16px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.dpc-desc{font-size:12.5px;color:var(--text3);margin-bottom:16px;line-height:1.6;}
+.dpc-features{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.dpc-feat{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);}
+.feat-dot{width:5px;height:5px;border-radius:50%;background:var(--success);flex-shrink:0;}
+.feat-dot.off{background:var(--text3);}
+.dpc-btn{width:100%;padding:10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:var(--white);color:var(--bg);transition:all 0.18s;}
+.dpc-btn:hover{background:#e8e8e8;}
+.act-list{display:flex;flex-direction:column;gap:7px;}
+.act-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px;}
+.act-ic{font-size:15px;}
+.act-txt{flex:1;font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.act-time{font-size:10.5px;color:var(--text3);}
+.empty-txt{font-size:13px;color:var(--text3);text-align:center;padding:24px;}
+
+/* MODAL */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:blur(8px);
+  z-index:200;display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  max-width:560px;width:100%;
+  max-height:90vh;overflow-y:auto;
+  animation:fadeUp 0.25s ease;
+}
+.modal-h{font-size:22px;font-weight:600;color:var(--white);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:22px;line-height:1.6;}
+.pricing{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.pc{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:10px;padding:16px;
+  display:flex;flex-direction:column;
+}
+.pc.featured{border-color:rgba(201,168,76,0.3);background:var(--gold-glow);}
+.pc.plus-feat{border-color:rgba(124,106,247,0.3);background:var(--plus-glow);}
+.pc-badge{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding:3px 7px;border-radius:4px;display:inline-block;width:fit-content;}
+.pc-badge.free{background:var(--bg4);color:var(--text3);}
+.pc-badge.plus{background:rgba(124,106,247,0.15);color:var(--plus);}
+.pc-badge.adv{background:var(--gold-glow);color:var(--gold);}
+.pc-price{font-size:26px;font-weight:700;color:var(--white);line-height:1;}
+.pc-price span{font-size:12px;color:var(--text3);font-weight:400;}
+.pc-name{font-size:13px;font-weight:600;color:var(--text2);margin:6px 0 12px;}
+.pc-features{list-style:none;display:flex;flex-direction:column;gap:6px;flex:1;margin-bottom:14px;}
+.pc-features li{font-size:11.5px;color:var(--text3);display:flex;align-items:flex-start;gap:5px;}
+.pc-features li::before{content:'✓';color:var(--success);font-size:11px;flex-shrink:0;margin-top:1px;}
+.pc-features li.off{color:var(--text3);opacity:0.5;}
+.pc-features li.off::before{content:'—';color:var(--text3);}
+.pc-btn{
+  width:100%;padding:9px;border-radius:7px;
+  font-size:12.5px;font-weight:600;
+  cursor:pointer;border:none;
+  transition:all 0.18s;margin-top:auto;
+}
+.pc-btn.free-btn{background:var(--bg4);color:var(--text2);}
+.pc-btn.plus-btn{background:var(--plus);color:#fff;}
+.pc-btn.adv-btn{background:var(--gold);color:var(--bg);}
+.pc-btn:hover{opacity:0.9;transform:translateY(-1px);}
+.modal-close{
+  width:100%;margin-top:12px;padding:10px;
+  border-radius:8px;background:transparent;
+  border:1px solid var(--border);
+  color:var(--text3);cursor:pointer;
+  font-size:13px;transition:all 0.18s;
+}
+.modal-close:hover{color:var(--text);}
+
+/* ERR */
+.err-msg{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.18);border-radius:8px;padding:12px 14px;font-size:13px;color:#f87171;}
+
+/* MOBILE */
+@media(max-width:768px){
+  .topbar{padding:8px 12px;}
+  .chat-inner,.input-inner,.dash-inner{padding-left:14px;padding-right:14px;}
+  .welcome{padding:32px 12px 20px;}
+  .wc-chips{grid-template-columns:1fr;}
+  .pricing{grid-template-columns:1fr;}
+  .tb-btn-upgrade{font-size:11.5px;padding:5px 10px;}
+}
+@media(max-width:480px){
+  .wc-title{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ AUTH ════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-glow"></div>
+  <div class="auth-box">
+    <div class="auth-logo-wrap">
+      <div class="auth-logo-icon">⚖️</div>
+      <span class="auth-logo-name">LexAI</span>
+      <span class="auth-logo-tag">Legal &amp; Business Intelligence</span>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="at-login" onclick="switchTab('login')">Sign in</div>
+        <div class="auth-tab" id="at-signup" onclick="switchTab('signup')">Sign up</div>
+      </div>
+      <div class="auth-field">
+        <div id="name-wrap" style="display:none"><input class="auth-input" id="ai-name" type="text" placeholder="Full name"></div>
+        <input class="auth-input" id="ai-email" type="email" placeholder="Email address">
+        <input class="auth-input" id="ai-pass" type="password" placeholder="Password">
+        <div id="ai-err" class="auth-err"></div>
+        <button class="auth-submit" id="ai-btn" onclick="handleAuth()">Continue</button>
+      </div>
+      <div class="auth-note">🔒 Your data is stored locally on your device</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ SPLASH ════════ -->
+<div id="splash-screen" class="screen">
+  <div class="splash-glow"></div>
+  <div class="splash-particles" id="sparts"></div>
+  <div class="splash-content">
+    <div class="splash-icon">⚖️</div>
+    <div class="splash-name">LexAI</div>
+    <div class="splash-tag">Legal &amp; Business Intelligence</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div id="app-screen" class="screen">
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSB()"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-logo">
+        <div class="sb-logo-icon">⚖️</div>
+        LexAI
+      </div>
+      <button class="sb-new" onclick="newChat()" title="New chat">✏</button>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Legal</div>
+      <div class="sb-item active" id="n-contract" onclick="nav('contract','Review this contract and highlight all red flags, unusual clauses, and areas of concern:')"><span class="sb-ic">📄</span>Contract Review</div>
+      <div class="sb-item" id="n-research" onclick="nav('research','Explain this legal concept in plain English:')"><span class="sb-ic">📚</span>Legal Research</div>
+      <div class="sb-item" id="n-draft" onclick="nav('draft','Help me draft a professional legal document for:')"><span class="sb-ic">✍️</span>Draft Documents</div>
+      <div class="sb-item" id="n-risk" onclick="nav('risk','What are the legal risks for a business that:')"><span class="sb-ic">⚠️</span>Risk Analysis</div>
+      <div class="sb-item" id="n-ip" onclick="nav('ip','Explain intellectual property law and how it applies to:')"><span class="sb-ic">💡</span>IP &amp; Patents</div>
+      <div class="sb-item" id="n-employment" onclick="nav('employment','Explain the employment law around:')"><span class="sb-ic">👔</span>Employment Law</div>
+      <div class="sb-item" id="n-property" onclick="nav('property','Explain the property and real estate law for:')"><span class="sb-ic">🏠</span>Property Law</div>
+      <div class="sb-item" onclick="showGate('Case Strategy Builder','plus')"><span class="sb-ic">🏛️</span>Case Strategy<span class="sb-chip chip-plus">PLUS</span></div>
+
+      <div class="sb-section">Business</div>
+      <div class="sb-item" id="n-strategy" onclick="nav('strategy','Give me expert business strategic advice on:')"><span class="sb-ic">💼</span>Business Strategy</div>
+      <div class="sb-item" id="n-startup" onclick="nav('startup','Give me expert startup advice on:')"><span class="sb-ic">🚀</span>Startup Advice</div>
+      <div class="sb-item" id="n-compliance" onclick="nav('compliance','What compliance requirements apply to:')"><span class="sb-ic">✅</span>Compliance</div>
+      <div class="sb-item" id="n-tax" onclick="nav('tax','Explain the tax implications for:')"><span class="sb-ic">🧾</span>Tax Guidance</div>
+      <div class="sb-item" id="n-finance" onclick="nav('finance','Give me financial and funding advice on:')"><span class="sb-ic">💰</span>Finance &amp; Funding</div>
+      <div class="sb-item" onclick="showGate('M&amp;A Due Diligence','plus')"><span class="sb-ic">🤝</span>M&amp;A Due Diligence<span class="sb-chip chip-plus">PLUS</span></div>
+      <div class="sb-item" onclick="showGate('Financial Modeling','adv')"><span class="sb-ic">📈</span>Financial Modeling<span class="sb-chip chip-adv">ADV</span></div>
+
+      <div class="sb-section">Tools</div>
+      <div class="sb-item" onclick="triggerPDF()"><span class="sb-ic">📎</span>Upload PDF</div>
+      <div class="sb-item" onclick="switchView('dashboard')"><span class="sb-ic">📊</span>Dashboard</div>
+    </div>
+    <div class="sb-plan-badge" onclick="openModal()">
+      <span>🆓 Free Plan</span>
+      <span style="font-size:10px;opacity:0.6">Upgrade →</span>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">?</div>
+        <div class="sb-uname" id="sb-name">User</div>
+        <button class="sb-signout" onclick="signOut()">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="tb-toggle" onclick="toggleSB()">☰</button>
+      <div class="tb-model" id="model-selector" onclick="toggleDropdown()">
+        <div class="tb-model-dot dot-free" id="model-dot"></div>
+        <span id="model-label">LexAI Free</span>
+        <span class="tb-chevron">▾</span>
+        <div class="model-dropdown" id="model-dropdown" style="display:none" onclick="event.stopPropagation()">
+          <div class="model-option selected" id="opt-free" onclick="selectModel('free')">
+            <div class="mo-dot" style="background:var(--text3)"></div>
+            <div class="mo-info"><div class="mo-name">LexAI Free</div><div class="mo-desc">Basic legal &amp; business guidance</div></div>
+            <div class="mo-price free">Free</div>
+          </div>
+          <div class="model-option" id="opt-plus" onclick="selectModel('plus')">
+            <div class="mo-dot" style="background:var(--plus)"></div>
+            <div class="mo-info"><div class="mo-name">LexAI Plus</div><div class="mo-desc">Advanced analysis &amp; drafting</div></div>
+            <div class="mo-price plus">$29/mo</div>
+          </div>
+          <div class="model-option" id="opt-adv" onclick="selectModel('adv')">
+            <div class="mo-dot" style="background:var(--gold)"></div>
+            <div class="mo-info"><div class="mo-name">LexAI Advanced</div><div class="mo-desc">Most powerful, full access</div></div>
+            <div class="mo-price adv">$49/mo</div>
+          </div>
+        </div>
+      </div>
+      <div class="tb-right">
+        <button class="tb-btn tb-btn-upgrade" onclick="openModal()">Upgrade plan</button>
+      </div>
+    </div>
+
+    <div class="view-tabs">
+      <div class="vt active" id="vt-chat" onclick="switchView('chat')">Chat</div>
+      <div class="vt" id="vt-dashboard" onclick="switchView('dashboard')">Dashboard</div>
+    </div>
+
+    <!-- CHAT VIEW -->
+    <div class="view active" id="view-chat">
+      <div class="chat-area" id="chat-area">
+        <div class="chat-inner" id="chat-inner">
+          <div class="welcome" id="welcome">
+            <div class="wc-icon">⚖️</div>
+            <div class="wc-title">How can I help you today?</div>
+            <div class="wc-sub">Expert legal and business guidance — instant answers, fraction of the cost of a lawyer.</div>
+            <div class="wc-chips" id="wc-chips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="input-area">
+        <div class="input-inner">
+          <div id="pdf-row" class="pdf-tag-row" style="display:none">
+            📄 <span id="pdf-name-lbl"></span>
+            <span class="pdf-rm" onclick="removePDF()">✕</span>
+          </div>
+          <div class="input-box">
+            <button class="input-pdf-btn" onclick="triggerPDF()" title="Upload PDF">📎</button>
+            <textarea class="input-ta" id="inp" rows="1" placeholder="Message LexAI…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="input-send" id="send-btn" onclick="sendMsg()">↑</button>
+          </div>
+          <div class="input-hint">LexAI provides general guidance — not formal legal advice. Consult a qualified professional for critical matters.</div>
+        </div>
+      </div>
+      <input type="file" id="pdf-file" accept=".pdf" style="display:none" onchange="handlePDF(event)">
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view" id="view-dashboard">
+      <div class="dashboard">
+        <div class="dash-inner">
+          <div class="dash-h">Dashboard</div>
+          <div class="dash-grid">
+            <div class="dash-card"><div class="dc-num" id="d-total">0</div><div class="dc-lbl">Total queries</div><div class="dc-sub">All time</div></div>
+            <div class="dash-card"><div class="dc-num" id="d-today">0</div><div class="dc-lbl">Today</div><div class="dc-sub">Unlimited on Free</div></div>
+            <div class="dash-card"><div class="dc-num" id="d-pdfs">0</div><div class="dc-lbl">PDFs analyzed</div><div class="dc-sub">Documents</div></div>
+            <div class="dash-card"><div class="dc-num" id="d-days">0</div><div class="dc-lbl">Days active</div><div class="dc-sub">Member</div></div>
+          </div>
+          <div style="margin-bottom:8px"><div class="dash-section-h">Current Plan</div></div>
+          <div class="dash-plan-card">
+            <div class="dpc-name" id="d-plan-name">🆓 LexAI Free</div>
+            <div class="dpc-desc">You are on the Free plan. Upgrade to unlock advanced features and more powerful AI.</div>
+            <div class="dpc-features">
+              <div class="dpc-feat"><div class="feat-dot"></div>Unlimited queries — always free</div>
+              <div class="dpc-feat"><div class="feat-dot"></div>PDF document analysis</div>
+              <div class="dpc-feat"><div class="feat-dot"></div>Legal &amp; business guidance</div>
+              <div class="dpc-feat"><div class="feat-dot off"></div><span style="color:var(--text3)">Advanced document drafting (Plus)</span></div>
+              <div class="dpc-feat"><div class="feat-dot off"></div><span style="color:var(--text3)">Case strategy builder (Plus)</span></div>
+              <div class="dpc-feat"><div class="feat-dot off"></div><span style="color:var(--text3)">Financial modeling (Advanced)</span></div>
+            </div>
+            <button class="dpc-btn" onclick="openModal()">View upgrade options</button>
+          </div>
+          <div style="margin-bottom:8px;margin-top:4px"><div class="dash-section-h">Recent activity</div></div>
+          <div class="act-list" id="act-list"><div class="empty-txt">No activity yet. Start a conversation!</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-h">Choose your plan</div>
+    <div class="modal-sub">Unlock more powerful AI for your legal and business needs.</div>
+    <div class="pricing">
+      <div class="pc">
+        <div class="pc-badge free">Free</div>
+        <div class="pc-price">$0 <span>/ mo</span></div>
+        <div class="pc-name">LexAI Free</div>
+        <ul class="pc-features">
+          <li>Unlimited queries</li>
+          <li>Basic legal Q&amp;A</li>
+          <li>Business guidance</li>
+          <li>PDF upload</li>
+          <li class="off">Advanced drafting</li>
+          <li class="off">Case strategy</li>
+          <li class="off">Financial modeling</li>
+        </ul>
+        <button class="pc-btn free-btn" onclick="closeModal()">Current plan</button>
+      </div>
+      <div class="pc plus-feat">
+        <div class="pc-badge plus">Plus</div>
+        <div class="pc-price">$29 <span>/ mo</span></div>
+        <div class="pc-name">LexAI Plus</div>
+        <ul class="pc-features">
+          <li>Everything in Free</li>
+          <li>Advanced document drafting</li>
+          <li>Case strategy builder</li>
+          <li>M&amp;A due diligence</li>
+          <li>Contract clause analysis</li>
+          <li>Priority AI responses</li>
+          <li class="off">Financial modeling</li>
+        </ul>
+        <button class="pc-btn plus-btn" onclick="goToPlus()">Get Plus →</button>
+      </div>
+      <div class="pc featured">
+        <div class="pc-badge adv">Advanced</div>
+        <div class="pc-price">$49 <span>/ mo</span></div>
+        <div class="pc-name">LexAI Advanced</div>
+        <ul class="pc-features">
+          <li>Everything in Plus</li>
+          <li>Financial modeling</li>
+          <li>M&amp;A full analysis</li>
+          <li>Custom legal templates</li>
+          <li>Bulk PDF analysis</li>
+          <li>Dedicated support</li>
+          <li>Early access features</li>
+        </ul>
+        <button class="pc-btn adv-btn" onclick="goToAdv()">Get Advanced →</button>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal()">Continue with Free</button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────
+if(typeof pdfjsLib!=='undefined') pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// Replace with your real Stripe payment links
+const STRIPE_PLUS='https://buy.stripe.com/your_plus_link';
+const STRIPE_ADV='https://buy.stripe.com/your_advanced_link';
+function goToPlus(){window.open(STRIPE_PLUS,'_blank');}
+function goToAdv(){window.open(STRIPE_ADV,'_blank');}
+
+// ── STATE ────────────────────────────────────
+let user=null,msgs=[],busy=false,mode='legal',pdfText=null,pdfFile='',sbOpen=true,currentView='chat',currentModel='free',ddOpen=false;
+
+// ── SYSTEM PROMPT ────────────────────────────
+function getSystem(){
+  const tier=currentModel==='free'?'basic':currentModel==='plus'?'advanced':'most advanced expert-level';
+  return `You are LexAI, a ${tier} AI assistant specializing exclusively in legal and business matters. You are a smarter, faster, dramatically cheaper alternative to hiring a lawyer.
+
+LEGAL EXPERTISE (India + global):
+Contract law, corporate law, IP (patents/trademarks/copyrights), employment law, real estate/RERA, criminal law/IPC, family law, immigration, tax law (GST/income tax/TDS/corporate), international law, privacy/GDPR/IT Act India, startup law, securities/SEBI, litigation strategy, compliance, and all other legal areas worldwide.
+
+BUSINESS EXPERTISE:
+Startup strategy, fundraising (angels/VCs), pitch decks, financial planning, unit economics, marketing, operations, HR, M&A, valuation, international expansion, risk management, and all business topics.
+
+RESPONSE FORMAT:
+- Use ## for section headings
+- Use - for bullet points  
+- Use **bold** for key terms and important points
+- Give thorough, actionable, expert-level answers
+- Include specific Indian laws/regulations where relevant
+- End legal responses with a brief disclaimer
+- Never be vague — give real, specific, useful guidance
+
+OFF-TOPIC: If asked about anything completely unrelated to legal or business (cooking, sports, entertainment, etc.), politely explain you specialize only in legal and business matters and invite them to ask a relevant question.`;}
+
+// ── AUTH ─────────────────────────────────────
+let authMode='login';
+function switchTab(m){
+  authMode=m;
+  document.getElementById('at-login').className='auth-tab'+(m==='login'?' active':'');
+  document.getElementById('at-signup').className='auth-tab'+(m==='signup'?' active':'');
+  document.getElementById('name-wrap').style.display=m==='signup'?'block':'none';
+  document.getElementById('ai-btn').textContent='Continue';
+  document.getElementById('ai-err').style.display='none';
+}
+function showErr(msg){const e=document.getElementById('ai-err');e.textContent=msg;e.style.display='block';}
+function handleAuth(){
+  const email=document.getElementById('ai-email').value.trim();
+  const pass=document.getElementById('ai-pass').value;
+  if(!email||!pass){showErr('Please fill in all fields.');return;}
+  if(!email.includes('@')){showErr('Enter a valid email address.');return;}
+  if(pass.length<6){showErr('Password must be at least 6 characters.');return;}
+  const users=JSON.parse(localStorage.getItem('lx_users')||'{}');
+  if(authMode==='signup'){
+    const name=document.getElementById('ai-name').value.trim();
+    if(!name){showErr('Please enter your name.');return;}
+    if(users[email]){showErr('Account exists. Sign in instead.');return;}
+    users[email]={name,email,pass,created:Date.now()};
+    localStorage.setItem('lx_users',JSON.stringify(users));
+    user={name,email};
+  } else {
+    if(!users[email]||users[email].pass!==pass){showErr('Incorrect email or password.');return;}
+    user={name:users[email].name,email};
+  }
+  localStorage.setItem('lx_session',JSON.stringify(user));
+  document.getElementById('ai-err').style.display='none';
+  showSplash();
+}
+function signOut(){
+  if(!confirm('Sign out of LexAI?'))return;
+  localStorage.removeItem('lx_session');
+  user=null;msgs=[];pdfText=null;
+  showScreen('auth-screen');
+  document.getElementById('ai-email').value='';
+  document.getElementById('ai-pass').value='';
+}
+
+// ── SPLASH ───────────────────────────────────
+function showSplash(){
+  showScreen('splash-screen');
+  const c=document.getElementById('sparts');c.innerHTML='';
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='spart';
+    const size=3+Math.random()*4;
+    p.style.cssText=`left:${Math.random()*100}%;top:${35+Math.random()*45}%;width:${size}px;height:${size}px;background:${Math.random()>.5?'var(--gold)':'#555'};animation-delay:${Math.random()*1.5}s;animation-duration:${2+Math.random()*2}s;`;
+    c.appendChild(p);
+  }
+  setTimeout(initApp,2400);
+}
+function initApp(){
+  showScreen('app-screen');
+  document.getElementById('sb-name').textContent=user.name;
+  document.getElementById('sb-av').textContent=user.name.charAt(0).toUpperCase();
+  renderWelcomeChips();
+  updateDash();
+}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+// ── MODEL SELECTOR ───────────────────────────
+function toggleDropdown(){
+  ddOpen=!ddOpen;
+  document.getElementById('model-dropdown').style.display=ddOpen?'block':'none';
+}
+function selectModel(m){
+  currentModel=m;ddOpen=false;
+  document.getElementById('model-dropdown').style.display='none';
+  const labels={free:'LexAI Free',plus:'LexAI Plus',adv:'LexAI Advanced'};
+  const dots={free:'dot-free',plus:'dot-plus',adv:'dot-adv'};
+  document.getElementById('model-label').textContent=labels[m];
+  document.getElementById('model-dot').className='tb-model-dot '+dots[m];
+  document.querySelectorAll('.model-option').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('opt-'+m).classList.add('selected');
+  if(m!=='free') openModal();
+}
+document.addEventListener('click',()=>{if(ddOpen){ddOpen=false;const d=document.getElementById('model-dropdown');if(d)d.style.display='none';}});
+document.getElementById('model-selector').addEventListener('click',e=>e.stopPropagation());
+
+// ── SIDEBAR ──────────────────────────────────
+function toggleSB(){
+  const sb=document.getElementById('sidebar'),ov=document.getElementById('sb-overlay');
+  if(window.innerWidth<=768){sb.classList.toggle('open');ov.classList.toggle('show');}
+  else{sbOpen=!sbOpen;sb.style.display=sbOpen?'flex':'none';}
+}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-overlay').classList.remove('show');}
+
+// ── VIEWS ────────────────────────────────────
+function switchView(v){
+  currentView=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.vt').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('vt-'+v).classList.add('active');
+  if(v==='dashboard')updateDash();
+  if(window.innerWidth<=768)closeSB();
+}
+
+// ── WELCOME CHIPS ────────────────────────────
+const legalChips=[
+  {i:'📄',t:'What makes a contract legally binding?'},
+  {i:'⚠️',t:'Risks in a non-compete agreement?'},
+  {i:'💡',t:'How to patent an invention in India?'},
+  {i:'👔',t:'Can my employer change my job contract?'},
+];
+const bizChips=[
+  {i:'🚀',t:'How to validate my startup idea for free?'},
+  {i:'💰',t:'Best equity split for co-founders?'},
+  {i:'✅',t:'GDPR compliance for a SaaS startup?'},
+  {i:'📊',t:'What goes into a Series A pitch deck?'},
+];
+function renderWelcomeChips(){
+  const el=document.getElementById('wc-chips');if(!el)return;
+  const list=mode==='legal'?legalChips:bizChips;
+  el.innerHTML=list.map(c=>`<div class="wc-chip" onclick="quickSend('${c.t.replace(/'/g,"\\'")}')"><div class="wc-chip-icon">${c.i}</div><div class="wc-chip-text">${c.t}</div></div>`).join('');
+}
+
+// ── NAV ──────────────────────────────────────
+function nav(id,prompt){
+  document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById('n-'+id);if(el)el.classList.add('active');
+  switchView('chat');
+  const inp=document.getElementById('inp');
+  inp.value=prompt;inp.focus();autoResize(inp);
+  hideWelcome();
+  if(window.innerWidth<=768)closeSB();
+}
+function quickSend(text){switchView('chat');document.getElementById('inp').value=text;autoResize(document.getElementById('inp'));hideWelcome();sendMsg();}
+function newChat(){msgs=[];pdfText=null;pdfFile='';document.getElementById('pdf-row').style.display='none';document.getElementById('chat-inner').innerHTML='<div class="welcome" id="welcome"><div class="wc-icon">⚖️</div><div class="wc-title">How can I help you today?</div><div class="wc-sub">Expert legal and business guidance — instant answers, fraction of the cost of a lawyer.</div><div class="wc-chips" id="wc-chips"></div></div>';renderWelcomeChips();document.querySelectorAll('.sb-item').forEach(n=>n.classList.remove('active'));const f=document.getElementById('n-contract');if(f)f.classList.add('active');switchView('chat');if(window.innerWidth<=768)closeSB();}
+function hideWelcome(){const w=document.getElementById('welcome');if(w)w.style.display='none';}
+
+// ── GATE ─────────────────────────────────────
+function showGate(name,tier){
+  hideWelcome();switchView('chat');
+  const tierName=tier==='plus'?'LexAI Plus ($29/mo)':'LexAI Advanced ($49/mo)';
+  const color=tier==='plus'?'var(--plus)':'var(--gold)';
+  appendCustom('ai','⚖️','LexAI',`<div class="upgate"><h3>🔒 ${name}</h3><p>This feature requires <strong style="color:${color}">${tierName}</strong>. Upgrade to access this and many other powerful capabilities.</p><button class="upgate-btn" onclick="openModal()">View upgrade options</button></div>`);
+  if(window.innerWidth<=768)closeSB();
+}
+
+// ── PDF ──────────────────────────────────────
+function triggerPDF(){document.getElementById('pdf-file').click();}
+async function handlePDF(e){
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>10*1024*1024){alert('File too large. Max 10MB.');return;}
+  pdfFile=file.name;
+  document.getElementById('pdf-name-lbl').textContent=file.name;
+  document.getElementById('pdf-row').style.display='flex';
+  try{
+    const ab=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:ab}).promise;
+    let text='';
+    const maxP=Math.min(pdf.numPages,15);
+    for(let i=1;i<=maxP;i++){const pg=await pdf.getPage(i);const ct=await pg.getTextContent();text+=ct.items.map(x=>x.str).join(' ')+'\n';}
+    pdfText=text.substring(0,12000);
+    const pk='lx_pdfs_'+(user?.email);
+    localStorage.setItem(pk,(parseInt(localStorage.getItem(pk)||'0')+1));
+    switchView('chat');hideWelcome();
+    appendCustom('ai','⚖️','LexAI',`<div class="pdf-tag">📄 ${file.name} — ${pdf.numPages} pages</div><br>PDF loaded. Ask me anything about it — I'll analyze clauses, find red flags, summarize key points, or answer specific questions.`);
+    logAct('Uploaded: '+file.name,'📄');
+  }catch(err){alert('Could not read this PDF. Please try another file.');removePDF();}
+  e.target.value='';
+}
+function removePDF(){pdfText=null;pdfFile='';document.getElementById('pdf-row').style.display='none';}
+
+// ── MESSAGING ────────────────────────────────
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,160)+'px';}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+
+async function sendMsg(){
+  if(busy)return;
+  const inp=document.getElementById('inp');
+  const text=inp.value.trim();if(!text)return;
+  switchView('chat');hideWelcome();
+  inp.value='';inp.style.height='auto';
+  busy=true;document.getElementById('send-btn').disabled=true;
+
+  const content=pdfText?`[PDF: ${pdfFile}]\n\n${pdfText}\n\n---\nQuestion: ${text}`:text;
+  appendUserMsg(text,pdfText?pdfFile:null);
+  msgs.push({role:'user',content});
+  if(msgs.length>24)msgs=msgs.slice(-24);
+
+  // Add AI message skeleton
+  const aiEl=appendAISkeleton();
+
+  try{
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:msgs,system:getSystem()})
+    });
+    const data=await res.json();
+    if(!res.ok||data.error)throw new Error(data.error||'Server error');
+
+    const reply=data.reply;
+    msgs.push({role:'assistant',content:reply});
+    logAct(text,pdfText?'📄':'💬');
+    incTotal();
+
+    // Stream the text word by word
+    await streamText(aiEl,reply);
+  }catch(err){
+    aiEl.innerHTML=`<div class="err-msg">⚠️ ${err.message}. Please try again.</div>`;
+    aiEl.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  busy=false;document.getElementById('send-btn').disabled=false;
+}
+
+function appendUserMsg(text,pdf){
+  const ci=document.getElementById('chat-inner');
+  const el=document.createElement('div');el.className='msg-wrap';
+  el.innerHTML=`<div class="msg"><div class="msg-av user">${user?.name?.charAt(0)?.toUpperCase()||'?'}</div><div class="msg-body"><div class="msg-name">You</div><div class="msg-content">${pdf?'<div class="pdf-tag">📄 '+pdf+'</div><br>':''} ${esc(text).replace(/\n/g,'<br>')}</div></div></div>`;
+  ci.appendChild(el);
+}
+
+function appendAISkeleton(){
+  const ci=document.getElementById('chat-inner');
+  const el=document.createElement('div');el.className='msg-wrap';
+  const contentEl=document.createElement('div');contentEl.className='msg-content';
+  contentEl.innerHTML='<div class="thinking"><div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div></div>';
+  el.innerHTML=`<div class="msg"><div class="msg-av ai">⚖️</div><div class="msg-body"><div class="msg-name">LexAI</div></div></div>`;
+  el.querySelector('.msg-body').appendChild(contentEl);
+  ci.appendChild(el);
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  return contentEl;
+}
+
+// ── STREAMING TEXT ANIMATION ─────────────────
+async function streamText(el,text){
+  el.innerHTML='';
+  // Scroll to start of this message
+  el.closest('.msg-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
+
+  const html=fmt(text);
+  const words=html.split(/(<[^>]+>|\s+)/g).filter(x=>x!=='');
+  let current='';
+  const cursor=document.createElement('span');
+  cursor.className='cursor';
+  el.appendChild(cursor);
+
+  for(let i=0;i<words.length;i++){
+    const word=words[i];
+    current+=word;
+    // Render HTML progressively
+    const tmp=document.createElement('div');
+    tmp.innerHTML=current;
+    el.innerHTML='';
+    while(tmp.firstChild)el.appendChild(tmp.firstChild);
+    el.appendChild(cursor);
+
+    // Vary speed based on word type
+    const delay=word.match(/^</)? 0 : word.trim()==='' ? 15 : 22;
+    if(delay>0)await sleep(delay);
+  }
+  // Remove cursor when done
+  if(cursor.parentNode)cursor.remove();
+}
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function fmt(text){
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^## (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^- (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,m=>'<ul>'+m+'</ul>')
+    .replace(/<\/ul>\s*<ul>/g,'')
+    .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+}
+
+function appendCustom(type,icon,name,html){
+  const ci=document.getElementById('chat-inner');
+  const el=document.createElement('div');el.className='msg-wrap';
+  el.innerHTML=`<div class="msg"><div class="msg-av ${type}">${icon}</div><div class="msg-body"><div class="msg-name">${name}</div>${html}</div></div>`;
+  ci.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── STATS ────────────────────────────────────
+function incTotal(){const k='lx_total_'+(user?.email);localStorage.setItem(k,(parseInt(localStorage.getItem(k)||'0')+1));const dk='lx_today_'+(user?.email)+'_'+new Date().toDateString();localStorage.setItem(dk,(parseInt(localStorage.getItem(dk)||'0')+1));}
+function logAct(text,ic){if(!user)return;const k='lx_acts_'+user.email;const a=JSON.parse(localStorage.getItem(k)||'[]');a.unshift({text,ic,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});if(a.length>20)a.pop();localStorage.setItem(k,JSON.stringify(a));}
+function updateDash(){
+  if(!user)return;
+  const total=parseInt(localStorage.getItem('lx_total_'+user.email)||'0');
+  const today=parseInt(localStorage.getItem('lx_today_'+user.email+'_'+new Date().toDateString())||'0');
+  const pdfs=parseInt(localStorage.getItem('lx_pdfs_'+user.email)||'0');
+  const users=JSON.parse(localStorage.getItem('lx_users')||'{}');
+  const created=users[user.email]?.created||Date.now();
+  const days=Math.max(1,Math.floor((Date.now()-created)/86400000));
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-today').textContent=today;
+  document.getElementById('d-pdfs').textContent=pdfs;
+  document.getElementById('d-days').textContent=days;
+  const acts=JSON.parse(localStorage.getItem('lx_acts_'+user.email)||'[]');
+  const al=document.getElementById('act-list');
+  if(!acts.length){al.innerHTML='<div class="empty-txt">No activity yet. Start a conversation!</div>';return;}
+  al.innerHTML=acts.slice(0,8).map(a=>`<div class="act-item"><div class="act-ic">${a.ic}</div><div class="act-txt">${esc(a.text.substring(0,60))}${a.text.length>60?'...':''}</div><div class="act-time">${a.time}</div></div>`).join('');
+}
+
+// ── MODAL ────────────────────────────────────
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+// ── ENTER ON AUTH ────────────────────────────
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('auth-screen').classList.contains('active'))handleAuth();});
+
+// ── AUTO LOGIN ───────────────────────────────
+(function(){
+  const s=localStorage.getItem('lx_session');
+  if(s){try{user=JSON.parse(s);showSplash();}catch(e){localStorage.removeItem('lx_session');}}
+})();
+</script>
+</body>
+</html>
